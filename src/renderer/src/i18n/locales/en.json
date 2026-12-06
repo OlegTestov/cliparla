@@ -229,6 +229,7 @@
   "language.keepMine": "Keep my language",
   "settings.voice.keepDescription": "Your speech is typed in the language you speak, with punctuation added",
   "settings.general.dictionary": "Personal Dictionary",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "Names and terms, separated by commas or one per line. They are spelled exactly this way in dictation and screen translation",
   "settings.general.dictionaryTooMany": "Too many terms: the limit is {{max}}. Nothing was saved.",
   "settings.general.dictionaryTooLong": "Too long: the limit is {{max}} characters. Nothing was saved.",

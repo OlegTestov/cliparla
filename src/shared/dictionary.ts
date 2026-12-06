@@ -22,6 +22,11 @@ export function parseDictionary(text: string): DictionaryParse {
   return { ok: true, lines }
 }
 
+export function formatDictionary(text: string): string {
+  const parsed = parseDictionary(text)
+  return parsed.ok ? parsed.lines.join(', ') : text
+}
+
 const SPELL_LEAD = 'Spell these names and terms exactly as written.'
 
 /** For reading text off a picture: spellings are used only where the picture shows the term. */

@@ -18,6 +18,7 @@ const {
   MAX_DICTIONARY_CHARS,
   MAX_DICTIONARY_LINES,
   dictionaryBlock,
+  formatDictionary,
   parseDictionary
 } = require('../src/shared/dictionary')
 const {
@@ -39,6 +40,38 @@ const PROMPT_HASHES = {
 }
 
 const save = (text: unknown) => ipc.handlers.get('set-dictionary')!(trustedEvent, text)
+
+describe('dictionary display', () => {
+  it('displays stored lines as a comma-separated list', () => {
+    assert.equal(
+      formatDictionary('Kubernetes\nPostgreSQL\niPhone'),
+      'Kubernetes, PostgreSQL, iPhone'
+    )
+  })
+
+  it('formats mixed commas and new lines', () => {
+    assert.equal(
+      formatDictionary('Kubernetes,PostgreSQL\r\niPhone'),
+      'Kubernetes, PostgreSQL, iPhone'
+    )
+  })
+
+  it('formats CJK and Arabic commas', () => {
+    assert.equal(formatDictionary('北京，上海、東京،القاهرة'), '北京, 上海, 東京, القاهرة')
+  })
+
+  it('drops empty items and trims terms', () => {
+    assert.equal(formatDictionary('  Kubernetes ,, \n  PostgreSQL ,\n '), 'Kubernetes, PostgreSQL')
+    assert.equal(formatDictionary(' ,\n 、 '), '')
+  })
+
+  it('keeps refused text exactly as entered', () => {
+    const tooManyTerms = ' term,\n'.repeat(MAX_DICTIONARY_LINES + 1)
+    const tooLong = ' ' + 'x'.repeat(MAX_DICTIONARY_CHARS)
+    assert.equal(formatDictionary(tooManyTerms), tooManyTerms)
+    assert.equal(formatDictionary(tooLong), tooLong)
+  })
+})
 
 describe('personal dictionary', () => {
   beforeEach(() => {

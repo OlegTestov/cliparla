@@ -229,6 +229,7 @@
   "language.keepMine": "Zachowaj mój język",
   "settings.voice.keepDescription": "Mowa jest wpisywana w języku, w którym mówisz, z interpunkcją",
   "settings.general.dictionary": "Słownik osobisty",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "Imiona i terminy, oddzielone przecinkami lub po jednym w wierszu. W dyktowaniu i tłumaczeniu ekranu będą pisane dokładnie tak",
   "settings.general.dictionaryTooMany": "Za dużo terminów: limit to {{max}}. Nic nie zostało zapisane.",
   "settings.general.dictionaryTooLong": "Za długo: limit to {{max}} znaków. Nic nie zostało zapisane.",

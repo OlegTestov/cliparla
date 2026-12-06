@@ -48,6 +48,16 @@ describe('locale completeness', () => {
     assert.equal(Object.keys(locales).length, 16)
   })
 
+  it('every locale shows the same example terms as the personal dictionary placeholder', () => {
+    for (const [lang, messages] of Object.entries(locales)) {
+      assert.equal(
+        messages['settings.general.dictionaryPlaceholder'],
+        'Claude Code, Codex, Andrej Karpathy, Kubernetes',
+        lang
+      )
+    }
+  })
+
   for (const lang of others) {
     it(`${lang} has exactly the keys of en`, () => {
       const missing = Object.keys(en).filter((k) => !(k in locales[lang]))

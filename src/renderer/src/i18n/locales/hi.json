@@ -229,6 +229,7 @@
   "language.keepMine": "मेरी भाषा रखें",
   "settings.voice.keepDescription": "आपकी बात उसी भाषा में टाइप होगी जिसमें आप बोलते हैं, विराम चिह्नों के साथ",
   "settings.general.dictionary": "व्यक्तिगत शब्दकोश",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "नाम और शब्द, अल्पविराम से अलग करके या हर पंक्ति में एक। डिक्टेशन और स्क्रीन अनुवाद में इन्हें ठीक इसी तरह लिखा जाएगा",
   "settings.general.dictionaryTooMany": "बहुत ज़्यादा शब्द: सीमा {{max}} है। कुछ भी सहेजा नहीं गया।",
   "settings.general.dictionaryTooLong": "बहुत लंबा: सीमा {{max}} अक्षर है। कुछ भी सहेजा नहीं गया।",

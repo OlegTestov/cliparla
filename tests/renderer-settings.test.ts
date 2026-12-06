@@ -1,20 +1,23 @@
 /** Exercise Settings hooks, change handler, debounce, IPC and reload with fake IO and time. */
 import './helpers/electron-stub'
 import { it } from 'node:test'
+import type { TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import Module from 'node:module'
 import { ipc, trustedEvent } from './helpers/electron-stub'
+import { MAX_DICTIONARY_CHARS, MAX_DICTIONARY_LINES } from '../src/shared/dictionary'
 
 /* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
 const store = require('../src/main/services/store')
 const { registerSettingsHandlers } = require('../src/main/ipc/settings')
 const realReact = require('react')
 
-it('F4: the dictation toggle saves OFF/ON through Settings and reloads each value', async (t) => {
+function mountSettings(t: TestContext) {
   registerSettingsHandlers()
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const originalWindow = globalThis.window
   const saves: unknown[] = []
+  const dictionarySaves: string[] = []
   globalThis.window = {
     addEventListener() {},
     removeEventListener() {},
@@ -23,6 +26,10 @@ it('F4: the dictation toggle saves OFF/ON through Settings and reloads each valu
       saveSettings: async (changes: unknown) => {
         saves.push(changes)
         return ipc.handlers.get('save-settings')!(trustedEvent, changes)
+      },
+      setDictionary: async (text: string) => {
+        dictionarySaves.push(text)
+        return ipc.handlers.get('set-dictionary')!(trustedEvent, text)
       },
       getAppVersion: async () => 'test',
       onSettingsChangedFromTray: () => () => {},
@@ -79,12 +86,14 @@ it('F4: the dictation toggle saves OFF/ON through Settings and reloads each valu
     }
     return load.call(this, request, parent, ...rest)
   }
+  const appPath = require.resolve('../src/renderer/src/settings/App')
   t.after(() => {
     internals._load = load
+    delete require.cache[appPath]
     unmount()
     globalThis.window = originalWindow
   })
-  const App = require('../src/renderer/src/settings/App').default
+  const App = require(appPath).default
   function unmount() {
     for (const slot of slots) slot?.cleanup?.()
     slots = []
@@ -105,11 +114,20 @@ it('F4: the dictation toggle saves OFF/ON through Settings and reloads each valu
     return nodes
   }
   const settle = () => new Promise<void>((resolve) => setImmediate(resolve))
-  async function openDictation() {
+  async function openSettings() {
     render()
     await settle()
-    let nodes = render()
+    render()
     t.mock.timers.tick(101)
+    return render()
+  }
+  return { dictionarySaves, openSettings, render, saves, settle, unmount }
+}
+
+it('F4: the dictation toggle saves OFF/ON through Settings and reloads each value', async (t) => {
+  const { openSettings, render, saves, settle, unmount } = mountSettings(t)
+  async function openDictation() {
+    let nodes = await openSettings()
     nodes.find((n) => n.props.onSectionChange).props.onSectionChange('voice')
     nodes = render()
     const switches = nodes.filter((n) => n.type === 'input' && n.props.role === 'switch')
@@ -140,4 +158,74 @@ it('F4: the dictation toggle saves OFF/ON through Settings and reloads each valu
     assert.equal(toggle.props.checked, enabled, 'reopening Settings restores the saved switch')
   }
   assert.equal(saves.length, 2, 'loading settings never saves defaults over the stored value')
+})
+
+function dictionaryField(nodes: any[]) {
+  const field = nodes.find((n) => n.type === 'textarea' && n.props.id === 'dictionary')
+  assert.ok(field)
+  return field.props
+}
+
+it('settings displays saved dictionary lines with commas on open', async (t) => {
+  store.setDictionary('Kubernetes\nPostgreSQL')
+  const { openSettings, dictionarySaves } = mountSettings(t)
+  const field = dictionaryField(await openSettings())
+  assert.equal(field.value, 'Kubernetes, PostgreSQL')
+  assert.deepEqual(dictionarySaves, [])
+})
+
+it('settings shows an example placeholder in the empty dictionary', async (t) => {
+  store.setDictionary('')
+  const { openSettings } = mountSettings(t)
+  const field = dictionaryField(await openSettings())
+  assert.equal(field.value, '')
+  assert.equal(field.placeholder, 'settings.general.dictionaryPlaceholder')
+  assert.equal(field.rows, 3)
+  assert.equal(field.dir, 'auto')
+  assert.match(field.className, /\bresize-y\b/)
+  assert.match(field.className, /\bplaceholder-white\/30\b/)
+  assert.match(field.className, /\bplaceholder:italic\b/)
+})
+
+it('settings formats dictionary edits on blur after saving the typed text', async (t) => {
+  store.setDictionary('')
+  const { openSettings, render, settle } = mountSettings(t)
+  const typed = ' Kubernetes，PostgreSQL\niPhone '
+  dictionaryField(await openSettings()).onChange({ target: { value: typed } })
+  assert.equal(dictionaryField(render()).value, typed)
+  t.mock.timers.tick(500)
+  await settle()
+  assert.equal(dictionaryField(render()).value, typed)
+
+  dictionaryField(render()).onBlur()
+  await settle()
+  assert.equal(dictionaryField(render()).value, 'Kubernetes, PostgreSQL, iPhone')
+  assert.equal(store.getDictionary(), 'Kubernetes\nPostgreSQL\niPhone')
+})
+
+it('settings preserves a refused dictionary edit on blur', async (t) => {
+  store.setDictionary('Kubernetes')
+  const { dictionarySaves, openSettings, render } = mountSettings(t)
+  const typed = ' term,\n'.repeat(MAX_DICTIONARY_LINES + 1)
+  dictionaryField(await openSettings()).onChange({ target: { value: typed } })
+  dictionaryField(render()).onBlur()
+  const field = dictionaryField(render())
+  assert.equal(field.value, typed)
+  assert.equal(field['aria-invalid'], true)
+  assert.deepEqual(dictionarySaves, [])
+  assert.equal(store.getDictionary(), 'Kubernetes')
+})
+
+it('settings can blur a saved dictionary at the character limit', async (t) => {
+  const term = 'x'.repeat(MAX_DICTIONARY_CHARS - 2)
+  const stored = `a\n${term}`
+  store.setDictionary(stored)
+  const { dictionarySaves, openSettings, render, settle } = mountSettings(t)
+  const field = dictionaryField(await openSettings())
+  assert.ok(field.value === `a, ${term}`, 'the full dictionary is displayed with a comma')
+  field.onBlur()
+  await settle()
+  assert.equal(dictionaryField(render())['aria-invalid'], false)
+  assert.deepEqual(dictionarySaves, [stored])
+  assert.equal(store.getDictionary(), stored)
 })

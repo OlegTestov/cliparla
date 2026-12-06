@@ -229,6 +229,7 @@
   "language.keepMine": "Dilimi koru",
   "settings.voice.keepDescription": "Konuşmanız konuştuğunuz dilde yazılır; noktalama eklenir",
   "settings.general.dictionary": "Kişisel sözlük",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "Ad ve terimler, virgülle ayrılmış veya her satırda bir tane. Dikte ve ekran çevirisinde tam olarak bu şekilde yazılır",
   "settings.general.dictionaryTooMany": "Çok fazla terim: sınır {{max}}. Hiçbir şey kaydedilmedi.",
   "settings.general.dictionaryTooLong": "Çok uzun: sınır {{max}} karakter. Hiçbir şey kaydedilmedi.",

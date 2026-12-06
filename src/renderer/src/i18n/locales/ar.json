@@ -229,6 +229,7 @@
   "language.keepMine": "الاحتفاظ بلغتي",
   "settings.voice.keepDescription": "سيُكتب كلامك بلغتك نفسها، مع علامات الترقيم",
   "settings.general.dictionary": "قاموسي",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "الأسماء والمصطلحات، مفصولة بفواصل أو واحد في كل سطر. تُكتب كما هي في الإملاء وفي ترجمة الشاشة",
   "settings.general.dictionaryTooMany": "عدد المصطلحات كبير جدًا: الحد الأقصى {{max}}. لم يتم الحفظ.",
   "settings.general.dictionaryTooLong": "النص طويل جدًا: الحد الأقصى {{max}} حرف. لم يتم الحفظ.",

@@ -229,6 +229,7 @@
   "language.keepMine": "話した言語のまま",
   "settings.voice.keepDescription": "話した言語のまま入力され、句読点が付きます",
   "settings.general.dictionary": "個人用辞書",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "名前や用語を、カンマ区切りまたは1行に1つずつ。音声入力と画面翻訳で、この表記のとおりに書かれます",
   "settings.general.dictionaryTooMany": "用語が多すぎます。上限は{{max}}個です。保存されていません。",
   "settings.general.dictionaryTooLong": "長すぎます。上限は{{max}}文字です。保存されていません。",

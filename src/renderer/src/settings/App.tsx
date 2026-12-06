@@ -22,6 +22,7 @@ import { formatShortcut } from '../../../shared/shortcut-format'
 import {
   MAX_DICTIONARY_CHARS,
   MAX_DICTIONARY_LINES,
+  formatDictionary,
   parseDictionary
 } from '../../../shared/dictionary'
 
@@ -205,17 +206,18 @@ export default function App() {
     }
   }
 
-  // The dictionary has its own text state: the lines are checked against the limits and saved
-  // as typed (not through auto-save), so a refused text stays on screen with its reason.
   const [dictionaryText, setDictionaryText] = useState('')
   const [dictionaryError, setDictionaryError] = useState<string | undefined>()
+  // Display separators can add characters, so validate and save the original text.
+  const rawDictionaryText = useRef('')
   const dictionaryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const dictionaryLoaded = useRef(false)
 
   useEffect(() => {
     if (isLoading || dictionaryLoaded.current) return
     dictionaryLoaded.current = true
-    setDictionaryText(settings.dictionary ?? '')
+    rawDictionaryText.current = settings.dictionary ?? ''
+    setDictionaryText(formatDictionary(rawDictionaryText.current))
   }, [isLoading, settings.dictionary])
 
   const saveDictionary = async (text: string) => {
@@ -244,6 +246,7 @@ export default function App() {
   }
 
   const handleDictionaryChange = (text: string) => {
+    rawDictionaryText.current = text
     setDictionaryText(text)
     if (dictionaryTimer.current) clearTimeout(dictionaryTimer.current)
     dictionaryTimer.current = setTimeout(() => void saveDictionary(text), 500)
@@ -252,10 +255,9 @@ export default function App() {
   const handleDictionaryBlur = () => {
     if (dictionaryTimer.current) clearTimeout(dictionaryTimer.current)
     dictionaryTimer.current = null
-    // Leaving the field lays the terms out as they are stored; a refused text stays as typed.
-    const parsed = parseDictionary(dictionaryText)
-    if (parsed.ok) setDictionaryText(parsed.lines.join('\n'))
-    void saveDictionary(dictionaryText)
+    const text = rawDictionaryText.current
+    setDictionaryText(formatDictionary(text))
+    void saveDictionary(text)
   }
 
   const handleLanguageChange = (lang: UILanguage) => {
@@ -430,13 +432,14 @@ export default function App() {
               <textarea
                 id="dictionary"
                 dir="auto"
-                rows={5}
+                rows={3}
                 value={dictionaryText}
+                placeholder={t('settings.general.dictionaryPlaceholder')}
                 onChange={(e) => handleDictionaryChange(e.target.value)}
                 onBlur={handleDictionaryBlur}
                 aria-invalid={!!dictionaryError}
                 aria-describedby={dictionaryError ? 'dictionary-error' : undefined}
-                className={`w-full resize-y rounded-xl bg-white/5 border px-4 py-3 text-sm text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                className={`w-full resize-y rounded-xl bg-white/5 border px-4 py-3 text-sm text-white placeholder-white/30 placeholder:italic focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
                   dictionaryError ? 'border-red-400/50' : 'border-white/10'
                 }`}
               />

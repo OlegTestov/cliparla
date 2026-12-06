@@ -229,6 +229,7 @@
   "language.keepMine": "내 언어 유지",
   "settings.voice.keepDescription": "말한 언어 그대로 입력되며 문장 부호가 추가됩니다",
   "settings.general.dictionary": "개인 사전",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "이름과 용어를 쉼표로 구분하거나 한 줄에 하나씩. 받아쓰기와 화면 번역에서 정확히 이대로 표기됩니다",
   "settings.general.dictionaryTooMany": "용어가 너무 많습니다. 최대 {{max}}개입니다. 저장되지 않았습니다.",
   "settings.general.dictionaryTooLong": "너무 깁니다. 최대 {{max}}자입니다. 저장되지 않았습니다.",

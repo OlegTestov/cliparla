@@ -1,6 +1,6 @@
 {
   "name": "cliparla",
-  "version": "0.2.1",
+  "version": "0.2.4",
   "description": "Cliparla - translate any text on your screen or your voice with your own Gemini API key",
   "main": "./out/main/index.js",
   "author": "Oleg Testov",

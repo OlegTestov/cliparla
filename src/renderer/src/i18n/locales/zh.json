@@ -229,6 +229,7 @@
   "language.keepMine": "保持我的语言",
   "settings.voice.keepDescription": "按你说话的语言输入，自动加标点",
   "settings.general.dictionary": "个人词典",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "姓名和术语，用逗号分隔或每行一个。听写和屏幕翻译会严格按此拼写",
   "settings.general.dictionaryTooMany": "术语过多：上限为 {{max}} 个。未保存。",
   "settings.general.dictionaryTooLong": "内容过长：上限为 {{max}} 个字符。未保存。",

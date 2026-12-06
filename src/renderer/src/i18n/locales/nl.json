@@ -229,6 +229,7 @@
   "language.keepMine": "Mijn taal behouden",
   "settings.voice.keepDescription": "Je spraak wordt getypt in de taal die je spreekt, met leestekens",
   "settings.general.dictionary": "Persoonlijk woordenboek",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "Namen en termen, gescheiden door komma's of één per regel. Ze worden bij dicteren en schermvertaling precies zo gespeld",
   "settings.general.dictionaryTooMany": "Te veel termen: de limiet is {{max}}. Er is niets opgeslagen.",
   "settings.general.dictionaryTooLong": "Te lang: de limiet is {{max}} tekens. Er is niets opgeslagen.",

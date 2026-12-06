@@ -229,6 +229,7 @@
   "language.keepMine": "Залишити мою мову",
   "settings.voice.keepDescription": "Мовлення друкується тією мовою, якою ви говорите, з пунктуацією",
   "settings.general.dictionary": "Особистий словник",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "Імена та терміни, через кому або по одному в рядку. У диктовці й перекладі екрана вони писатимуться саме так",
   "settings.general.dictionaryTooMany": "Забагато термінів: максимум {{max}}. Нічого не збережено.",
   "settings.general.dictionaryTooLong": "Задовго: максимум {{max}} символів. Нічого не збережено.",

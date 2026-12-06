@@ -229,6 +229,7 @@
   "language.keepMine": "Mantener mi idioma",
   "settings.voice.keepDescription": "Tu voz se escribe en el idioma en que hablas, con puntuación",
   "settings.general.dictionary": "Diccionario personal",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "Nombres y términos, separados por comas o uno por línea. Se escriben exactamente así en el dictado y en la traducción de pantalla",
   "settings.general.dictionaryTooMany": "Demasiados términos: el límite es {{max}}. No se guardó nada.",
   "settings.general.dictionaryTooLong": "Demasiado largo: el límite es de {{max}} caracteres. No se guardó nada.",

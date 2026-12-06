@@ -229,6 +229,7 @@
   "language.keepMine": "Meine Sprache beibehalten",
   "settings.voice.keepDescription": "Ihre Sprache wird in der gesprochenen Sprache getippt, mit Satzzeichen",
   "settings.general.dictionary": "Persönliches Wörterbuch",
+  "settings.general.dictionaryPlaceholder": "Claude Code, Codex, Andrej Karpathy, Kubernetes",
   "settings.general.dictionaryDescription": "Namen und Fachbegriffe, durch Kommas getrennt oder einer pro Zeile. Sie werden beim Diktat und bei der Bildschirmübersetzung genau so geschrieben",
   "settings.general.dictionaryTooMany": "Zu viele Begriffe: höchstens {{max}}. Nichts wurde gespeichert.",
   "settings.general.dictionaryTooLong": "Zu lang: höchstens {{max}} Zeichen. Nichts wurde gespeichert.",
