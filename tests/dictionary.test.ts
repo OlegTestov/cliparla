@@ -33,10 +33,8 @@ const sha = (text: string): string => createHash('sha256').update(text).digest('
 // An empty dictionary must reproduce these exact prompt bytes.
 const PROMPT_HASHES = {
   translate: 'f69a947179390eba07063dc8aceaa93522088c2555f007cf9e8578b7583de57d',
-  // Filler removal defaults ON for translations too: add the shared multilingual rule.
-  speech: '1f3edeabaaf5e8a7dc6ffbbe4d9fa9f6a943fb345f0a30712120d666bce697f7',
-  // Use that same rule in keep mode, adding э-э/типа and the explicit meaning safeguard.
-  keep: 'c4fe82cd32bff48b7b1ebdb169d57e7196aa90e1ecce1c092ebee7af235db629',
+  speech: '38f0ef7d3495689eeb5ed4de9e4b56bf55f307231db634432cdf5c6d08011709',
+  keep: '76573fa532e57352d77b0e4a72af6d5582370a38d6be4f6a8ceebfc439534e8b',
   copy: 'a87fa2c391bf5b17880bb040f7be888eacfa3018a578c797637421697a261088'
 }
 

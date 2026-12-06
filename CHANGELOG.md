@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Dictation with "Remove filler words" on: hesitation sounds (э-э, um, uh, er and others) are removed from the pasted text even when the model leaves them, accidental word repeats such as "for for" are collapsed, and pause words such as "вот" or "там" are removed more reliably. Grammatical and emphatic repeats ("that that", "да да") stay.
+
 ## 0.2.0
 
 First public release.

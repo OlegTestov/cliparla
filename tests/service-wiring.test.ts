@@ -88,11 +88,11 @@ describe('service wiring', () => {
 describe('provider isolation', () => {
   const files = sourceFiles(join(__dirname, '..', 'src'))
 
-  it('only the Gemini service imports the provider SDK', () => {
+  it('only the Gemini model adapter imports the provider SDK', () => {
     const importers = files.filter((f) => readFileSync(f, 'utf8').includes('@google/genai'))
     assert.deepEqual(
       importers.map((f) => f.split('/src/')[1]),
-      ['main/services/translation/gemini-service.ts']
+      ['main/services/translation/gemini-model.ts']
     )
   })
 

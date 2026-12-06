@@ -5,8 +5,8 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
-import { ipc, resetRecorded, trustedEvent } from './helpers/electron-stub'
-import { asModel } from './helpers/fake-model'
+import { ipc, resetRecorded, sentMessages, trustedEvent } from './helpers/electron-stub'
+import { asModel, streamingModel } from './helpers/fake-model'
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 const store = require('../src/main/services/store')
@@ -16,6 +16,7 @@ const { dictionaryBlock } = require('../src/shared/dictionary')
 const { registerSettingsHandlers } = require('../src/main/ipc/settings')
 const translation = require('../src/main/services/translation')
 const dictation = require('../src/main/services/dictation')
+const { getRecentResults, resetLastResultForTests } = require('../src/main/services/last-result')
 const { setRetryDelaysForTests } = require('../src/main/services/dictation/speech-retry')
 
 const targets = [KEEP_LANGUAGE, 'Russian', 'Spanish']
@@ -28,6 +29,7 @@ const build = (target: string, enabled: boolean, dictionary: string[] = []): str
 describe('remove filler words', () => {
   beforeEach(() => {
     resetRecorded()
+    resetLastResultForTests()
     dictation.cancelDictation()
     store.saveSettings({ uiLanguage: 'en', removeFillerWords: true })
     setRetryDelaysForTests([])
@@ -56,7 +58,21 @@ describe('remove filler words', () => {
   it('F2: ON includes exactly one shared rule in keep and two translation targets', () => {
     const rule = prompts.REMOVE_FILLER_WORDS_RULE
     assert.equal(typeof rule, 'string')
-    for (const word of ['um', 'uh', 'er', 'э-э', 'эм', 'ну', 'типа']) {
+    for (const word of [
+      'um',
+      'uh',
+      'er',
+      'э-э',
+      'эм',
+      'ну',
+      'типа',
+      'вот',
+      'там',
+      'значит',
+      'короче',
+      'скажем так',
+      'в общем'
+    ]) {
       assert.ok(rule.includes(`"${word}"`), word)
     }
     assert.match(rule, /[Nn]ever remove words that carry meaning/)
@@ -69,6 +85,18 @@ describe('remove filler words', () => {
           ? prompts.buildKeepLanguageSpeechPrompt()
           : prompts.buildSpeechTranslationPrompt(target)
       )
+    }
+  })
+
+  it('gives filler and stutter removal priority and illustrates what to keep', () => {
+    const rule = prompts.REMOVE_FILLER_WORDS_RULE
+    assert.match(rule, /stutter repeats/i)
+    assert.match(rule, /takes precedence over.*never shorten/i)
+    assert.match(rule, /does not count as rewording/i)
+    assert.match(rule, /-> "[^"\n]*вот этот файл[^"\n]*то есть/i)
+    for (const target of targets) {
+      assert.ok(build(target, true).includes(rule))
+      assert.doesNotMatch(build(target, false), /stutter repeats|вот этот файл/i)
     }
   })
 
@@ -182,5 +210,54 @@ describe('remove filler words', () => {
         })
       }
     }
+  })
+
+  for (const { target, chunks, cleaned } of [
+    {
+      target: KEEP_LANGUAGE,
+      chunks: ['Э', ', выбери, эм, рамку для для фото.'],
+      cleaned: 'Выбери рамку для фото.'
+    },
+    {
+      target: 'Spanish',
+      chunks: ['Mmm', ', guarda guarda el archivo, ¿eh?'],
+      cleaned: 'Guarda el archivo, ¿eh?'
+    }
+  ]) {
+    for (const enabled of [true, false]) {
+      it(`pastes and remembers the final ${target} text with cleanup ${enabled ? 'on' : 'off'}`, async () => {
+        const service = translation.getTranslationService()
+        mock.method(service, 'getApiKey', () => 'fake-key')
+        mock.method(service, 'modelFactory', () => streamingModel(chunks.map((text) => ({ text }))))
+        store.setDictationTargetLanguage(target)
+        store.saveSettings({ removeFillerWords: enabled })
+        const pasted: string[] = []
+
+        dictation.startDictation()
+        dictation.stopListeningAndProcess()
+        await dictation.handleDictationComplete(
+          { audioBase64: 'QQ==', mimeType: 'audio/webm' },
+          { isTrusted: () => true, paste: async (text: string) => void pasted.push(text) }
+        )
+
+        const raw = chunks.join('')
+        const pillTexts = sentMessages
+          .filter(({ channel }) => channel === 'listening-mode-text')
+          .map(({ args }) => args[0])
+        assert.deepEqual(pillTexts, [chunks[0], raw])
+        const expected = enabled ? cleaned : raw
+        assert.deepEqual(pasted, [expected])
+        assert.deepEqual(getRecentResults(), [expected])
+      })
+    }
+  }
+
+  it('treats a filler-only final speech response as no speech', async () => {
+    const service = translation.getTranslationService()
+    mock.method(service, 'getApiKey', () => 'fake-key')
+    mock.method(service, 'modelFactory', () => streamingModel([{ text: 'Э, эмм.' }]))
+    const result = await service.translateSpeech('QQ==', 'audio/webm', KEEP_LANGUAGE)
+    assert.equal(result.success, false)
+    assert.equal(result.noSpeech, true)
   })
 })

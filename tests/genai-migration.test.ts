@@ -44,7 +44,7 @@ describe('G1: every call site uses @google/genai', () => {
     )
     assert.deepEqual(
       files.map((f) => f.split('/src/')[1]),
-      ['main/services/translation/gemini-service.ts']
+      ['main/services/translation/gemini-model.ts']
     )
   })
 })
@@ -71,23 +71,19 @@ describe('G2: prompts match their deliberately frozen bytes', () => {
     ],
     speech: [
       c.buildSpeechTranslationPrompt('German'),
-      // Filler removal now defaults ON in translation modes: add the shared rule.
-      '1f3edeabaaf5e8a7dc6ffbbe4d9fa9f6a943fb345f0a30712120d666bce697f7'
+      '38f0ef7d3495689eeb5ed4de9e4b56bf55f307231db634432cdf5c6d08011709'
     ],
     speechDict: [
       c.buildSpeechTranslationPrompt('German', names),
-      // The same new filler rule; dictionary bytes are unchanged.
-      'ffc2c6bee214b2aedb7f60c4a3d05e7c5d20fdcd1eeebf586f2c04199ad7c126'
+      'f674d069a241bb85e10433435e0ae64e527e8609e785d26fbb3aded8b04bc172'
     ],
     keepLanguage: [
       c.buildKeepLanguageSpeechPrompt(),
-      // Share the rule with translations, adding э-э/типа and the meaning safeguard.
-      'c4fe82cd32bff48b7b1ebdb169d57e7196aa90e1ecce1c092ebee7af235db629'
+      '76573fa532e57352d77b0e4a72af6d5582370a38d6be4f6a8ceebfc439534e8b'
     ],
     keepLanguageDict: [
       c.buildKeepLanguageSpeechPrompt(names),
-      // The same shared filler rule; dictionary bytes are unchanged.
-      '0481d59c57b698a3091253559c7ef91f2f96884ebbc26910507ffdd60f781f69'
+      'e4ee95c2e5f33579ab6cd4f1c404c42606fd8b99ff2c126958d99c1e4f65faa8'
     ],
     comment: [
       c.buildCommentPrompt(),

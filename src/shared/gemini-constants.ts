@@ -69,8 +69,12 @@ IMPORTANT RULES:
 }
 
 /** Shared by every speech mode when filler removal is enabled. */
-export const REMOVE_FILLER_WORDS_RULE =
-  'Remove filler sounds and filler words, in whatever language they occur: "um", "uh", "er", "like" and "you know" used as fillers; "ээ", "э-э", "эм", "ну", "типа" and "как бы" used as fillers; "eh", "este", "pues" and their equivalents in other languages. A sentence-opening "ну" or "well" that only fills time is a filler: drop it ("Ну, позвони Ивану" -> "Позвони Ивану"). Never remove words that carry meaning ("like" meaning "similar to" is not a filler)'
+export const REMOVE_FILLER_WORDS_RULE = [
+  'Remove hesitation sounds and words used only to fill a pause, in whatever language they occur. Examples include "um", "uh", "er", "like", "you know", "well", "ээ", "э-э", "эм", "ну", "типа", "как бы", "вот", "там", "значит", "короче", "скажем так", "в общем", "eh", "este" and "pues".',
+  'Collapse stutter repeats throughout the entire recording. Keep intentional repetition for emphasis. Removing fillers and stutter repeats does not count as rewording and takes precedence over any instruction to never shorten the speech.',
+  'Never remove words that carry meaning, such as "вот" pointing to something, "то есть" clarifying something or "like" meaning "similar to".',
+  'Example of filler cleanup before any requested translation (spoken -> cleaned): "Ну, э-э, открой, значит, вот этот файл, вот, и проверь, там, список для для выставки, ну то есть список картин для большого зала" -> "Открой вот этот файл и проверь список для выставки, то есть список картин для большого зала."'
+].join(' ')
 
 /** Transcribe and translate speech in one step. */
 export function buildSpeechTranslationPrompt(
